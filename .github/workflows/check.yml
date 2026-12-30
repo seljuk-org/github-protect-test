@@ -1,0 +1,17 @@
+name: synthetic-check
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  synthetic-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Fail when a FAIL file exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          out=$(gh api "repos/$GITHUB_REPOSITORY/contents/FAIL?ref=$HEAD" --silent 2>&1) && exit 1
+          echo "$out" | grep -q "HTTP 404"
